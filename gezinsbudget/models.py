@@ -18,7 +18,7 @@ class Rubriek:
     
 @dataclass
 class Uitgave:
-    datum: str
+    datum: str #YYYY-MM-DD
     bedrag: float
     omschrijving: str
     user_id: int

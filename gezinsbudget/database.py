@@ -93,8 +93,40 @@ def add_rubriek(pad, rubriek):
 def all_rubrieks_by_categorie(pad, categorie_id):
     with verbind(pad) as dbconnectie:
         mycursor = dbconnectie.cursor()
-        query = "SELECT id, naam FROM rubrieks WHERE categorie_id = ? ORDER BY naam"
+        query = "SELECT id, naam, categorie_id FROM rubrieks WHERE categorie_id = ? ORDER BY naam"
         parameters = (categorie_id,)
+        mycursor.execute(query, parameters)
+        lines = mycursor.fetchall()
+        
+    return [Rubriek(id=r[0], naam=r[1], categorie_id=r[2]) for r in lines]
+
+def add_uitgave(pad, uitgave):
+    with verbind(pad) as dbconnectie:
+        mycursor = dbconnectie.cursor()
+        query = """
+            INSERT INTO uitgaven (datum, bedrag, omschrijving, user_id, rubriek_id) 
+            VALUES (?, ?, ?, ?, ?)
+            """
+        parameters = (uitgave.datum, uitgave.bedrag, uitgave.omschrijving, uitgave.user_id, uitgave.rubriek_id)
+        mycursor.execute(query,parameters)
+        dbconnectie.commit()
+        uitgave.id = mycursor.lastrowid
+        
+    return uitgave
+
+def all_uitgave_per_maand(pad, jaar, maand):
+    with verbind(pad) as dbconnectie:       
+        mycursor = dbconnectie.cursor()
+        query = """
+            SELECT u.datum, us.naam, c.naam, r.naam, u.omschrijving, u.bedrag
+            FROM uitgaven u 
+                JOIN rubrieks r ON r.id = u.rubriek_id
+                JOIN categories c ON c.id = r.categorie_id
+                JOIN users us ON us.id = u.user_id
+            WHERE strftime('%Y', u.datum) = ? AND strftime('%m', u.datum) = ?
+            ORDER BY u.datum
+            """
+        parameters = (jaar,maand)  
         mycursor.execute(query, parameters)
         lines = mycursor.fetchall()
         

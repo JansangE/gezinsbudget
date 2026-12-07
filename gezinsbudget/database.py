@@ -55,9 +55,9 @@ def all_users(pad):
         mycursor = dbconnectie.cursor()
         query = "SELECT id, naam FROM users ORDER BY naam"
         mycursor.execute(query)
-        lines = mycursor.fetchall()
+        results = mycursor.fetchall()
         
-    return [User(id=r[0], naam=r[1]) for r in lines]
+    return [User(id=r[0], naam=r[1]) for r in results]
 
 def add_categorie(pad, categorie):
     with verbind(pad) as dbconnectie:
@@ -75,9 +75,9 @@ def all_categories(pad):
         mycursor = dbconnectie.cursor()
         query = "SELECT id, naam FROM categories ORDER BY naam"
         mycursor.execute(query)
-        lines = mycursor.fetchall()
+        results = mycursor.fetchall()
         
-    return [Categorie(id=r[0], naam=r[1]) for r in lines]
+    return [Categorie(id=r[0], naam=r[1]) for r in results]
 
 def add_rubriek(pad, rubriek):
     with verbind(pad) as dbconnectie:
@@ -96,9 +96,9 @@ def all_rubrieks_by_categorie(pad, categorie_id):
         query = "SELECT id, naam, categorie_id FROM rubrieks WHERE categorie_id = ? ORDER BY naam"
         parameters = (categorie_id,)
         mycursor.execute(query, parameters)
-        lines = mycursor.fetchall()
+        results = mycursor.fetchall()
         
-    return [Rubriek(id=r[0], naam=r[1], categorie_id=r[2]) for r in lines]
+    return [Rubriek(id=r[0], naam=r[1], categorie_id=r[2]) for r in results]
 
 def add_uitgave(pad, uitgave):
     with verbind(pad) as dbconnectie:
@@ -128,6 +128,37 @@ def all_uitgave_per_maand(pad, jaar, maand):
             """
         parameters = (jaar,maand)  
         mycursor.execute(query, parameters)
-        lines = mycursor.fetchall()
+        results = mycursor.fetchall()
         
-    return lines
+    return results
+
+def update_uitgave(pad, uitgave_id, bedrag):
+    with verbind(pad) as dbconnectie:       
+        mycursor = dbconnectie.cursor()
+        query = """
+            UPDATE uitgaven SET bedrag = ?
+            WHERE id = ?
+            """
+        parameters = (bedrag, uitgave_id)
+        mycursor.execute(query, parameters)
+        dbconnectie.commit()
+        if mycursor.rowcount == 0:
+            return f"Uitgave id {uitgave_id} ongeldig of niet bestaat"
+        else:
+            return f"Uitgave id {uitgave_id} is succesvol geupdatet"
+
+def delete_uitgave(pad, uitgave_id):
+    with verbind(pad) as dbconnectie:       
+        mycursor = dbconnectie.cursor()
+        query = """
+            DELETE FROM uitgaven
+            WHERE id = ?
+            """
+        parameters = (uitgave_id,)
+        mycursor.execute(query, parameters)
+        dbconnectie.commit()
+        if mycursor.rowcount == 0:
+            return f"Uitgave id {uitgave_id} ongeldig of niet bestaat"
+        else:
+            return f"Uitgave id {uitgave_id} is succesvol verwijderd"
+    

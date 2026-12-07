@@ -57,7 +57,7 @@ def all_users(pad):
         mycursor.execute(query)
         results = mycursor.fetchall()
         
-    return [User(id=r[0], naam=r[1]) for r in results]
+    return [User(id = r[0], naam = r[1]) for r in results]
 
 def add_categorie(pad, categorie):
     with verbind(pad) as dbconnectie:
@@ -77,7 +77,7 @@ def all_categories(pad):
         mycursor.execute(query)
         results = mycursor.fetchall()
         
-    return [Categorie(id=r[0], naam=r[1]) for r in results]
+    return [Categorie(id = r[0], naam = r[1]) for r in results]
 
 def add_rubriek(pad, rubriek):
     with verbind(pad) as dbconnectie:
@@ -98,7 +98,7 @@ def all_rubrieks_by_categorie(pad, categorie_id):
         mycursor.execute(query, parameters)
         results = mycursor.fetchall()
         
-    return [Rubriek(id=r[0], naam=r[1], categorie_id=r[2]) for r in results]
+    return [Rubriek(id = r[0], naam = r[1], categorie_id = r[2]) for r in results]
 
 def add_uitgave(pad, uitgave):
     with verbind(pad) as dbconnectie:
@@ -118,7 +118,7 @@ def all_uitgave_per_maand(pad, jaar, maand):
     with verbind(pad) as dbconnectie:       
         mycursor = dbconnectie.cursor()
         query = """
-            SELECT u.datum, us.naam, c.naam, r.naam, u.omschrijving, u.bedrag
+            SELECT u.datum, u.bedrag, u.omschrijving, us.naam, c.naam, r.naam, u.id, u.user_id, u.rubriek_id
             FROM uitgaven u 
                 JOIN rubrieks r ON r.id = u.rubriek_id
                 JOIN categories c ON c.id = r.categorie_id
@@ -130,7 +130,16 @@ def all_uitgave_per_maand(pad, jaar, maand):
         mycursor.execute(query, parameters)
         results = mycursor.fetchall()
         
-    return results
+    return [Uitgave(datum = r[0], 
+                    bedrag = r[1], 
+                    omschrijving = r[2], 
+                    user_naam = r[3], 
+                    categorie_naam = r[4], 
+                    rubriek_naam = r[5],
+                    id = r[6],
+                    user_id = r[7],
+                    rubriek_id = r[8]
+                    ) for r in results]
 
 def update_uitgave(pad, uitgave_id, bedrag):
     with verbind(pad) as dbconnectie:       

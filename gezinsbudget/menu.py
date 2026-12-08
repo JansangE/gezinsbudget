@@ -35,12 +35,13 @@ def kies_uit_items(items, tabel):
     raise ValueError("Ongeldig id")
     
 def show_all_items(items, tabel):
-    print(f"Lijst van {tabel}")
-    for item in items:
-        if tabel == "Uitgave":
-            print(f" {item.id} {item.datum} {item.omschrijving} {item.bedrag}")
-        else:
-            print(f" {item.id} {item.naam}")
+    if items:
+        print(f"Lijst van {tabel}")
+        for item in items:
+            if tabel == "Uitgave":
+                print(f" {item.id} {item.datum} {item.omschrijving} {item.bedrag}")
+            else:
+                print(f" {item.id} {item.naam}")
         
 def input_bedrag():
     bedrag = float(input("Bedrag: "))

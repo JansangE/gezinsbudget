@@ -53,7 +53,7 @@ def add_user(pad, user):
 def all_users(pad):
     with verbind(pad) as dbconnectie:
         mycursor = dbconnectie.cursor()
-        query = "SELECT id, naam FROM users ORDER BY naam"
+        query = "SELECT id, naam FROM users "
         mycursor.execute(query)
         results = mycursor.fetchall()
         
@@ -73,7 +73,7 @@ def add_categorie(pad, categorie):
 def all_categories(pad):
     with verbind(pad) as dbconnectie:
         mycursor = dbconnectie.cursor()
-        query = "SELECT id, naam FROM categories ORDER BY naam"
+        query = "SELECT id, naam FROM categories "
         mycursor.execute(query)
         results = mycursor.fetchall()
         
@@ -93,7 +93,7 @@ def add_rubriek(pad, rubriek):
 def all_rubrieks_by_categorie(pad, categorie_id):
     with verbind(pad) as dbconnectie:
         mycursor = dbconnectie.cursor()
-        query = "SELECT id, naam, categorie_id FROM rubrieks WHERE categorie_id = ? ORDER BY naam"
+        query = "SELECT id, naam, categorie_id FROM rubrieks WHERE categorie_id = ? "
         parameters = (categorie_id,)
         mycursor.execute(query, parameters)
         results = mycursor.fetchall()
@@ -118,7 +118,7 @@ def all_uitgave_per_maand(pad, jaar, maand):
     with verbind(pad) as dbconnectie:       
         mycursor = dbconnectie.cursor()
         query = """
-            SELECT u.datum, u.bedrag, u.omschrijving, us.naam, c.naam, r.naam, u.id, u.user_id, u.rubriek_id
+            SELECT u.id, u.datum, u.bedrag, u.omschrijving, us.naam, c.naam, r.naam, u.user_id, u.rubriek_id
             FROM uitgaven u 
                 JOIN rubrieks r ON r.id = u.rubriek_id
                 JOIN categories c ON c.id = r.categorie_id
@@ -130,13 +130,13 @@ def all_uitgave_per_maand(pad, jaar, maand):
         mycursor.execute(query, parameters)
         results = mycursor.fetchall()
         
-    return [Uitgave(datum = r[0], 
-                    bedrag = r[1], 
-                    omschrijving = r[2], 
-                    user_naam = r[3], 
-                    categorie_naam = r[4], 
-                    rubriek_naam = r[5],
-                    id = r[6],
+    return [Uitgave(id = r[0],
+                    datum = r[1], 
+                    bedrag = r[2], 
+                    omschrijving = r[3], 
+                    user_naam = r[4], 
+                    categorie_naam = r[5], 
+                    rubriek_naam = r[6],
                     user_id = r[7],
                     rubriek_id = r[8]
                     ) for r in results]
@@ -151,13 +151,11 @@ def update_uitgave(pad, uitgave_id, bedrag):
         parameters = (bedrag, uitgave_id)
         mycursor.execute(query, parameters)
         dbconnectie.commit()
-        if mycursor.rowcount == 0:
-            return f"Uitgave id {uitgave_id} ongeldig of niet bestaat"
-        else:
-            return f"Uitgave id {uitgave_id} is succesvol geupdatet"
+        return mycursor.rowcount
 
 def delete_uitgave(pad, uitgave_id):
-    with verbind(pad) as dbconnectie:       
+    with verbind(pad) as dbconnectie:   
+        print("inside")
         mycursor = dbconnectie.cursor()
         query = """
             DELETE FROM uitgaven
@@ -166,8 +164,6 @@ def delete_uitgave(pad, uitgave_id):
         parameters = (uitgave_id,)
         mycursor.execute(query, parameters)
         dbconnectie.commit()
-        if mycursor.rowcount == 0:
-            return f"Uitgave id {uitgave_id} ongeldig of niet bestaat"
-        else:
-            return f"Uitgave id {uitgave_id} is succesvol verwijderd"
+        print("done", mycursor.rowcount)
+        return mycursor.rowcount
     

@@ -1,7 +1,7 @@
 import sqlite3
 import datetime as dt
 
-from gezinsbudget import database
+from gezinsbudget import database, rapport
 from gezinsbudget.models import User, Categorie, Rubriek, Uitgave
 
 def hoofd_menu():
@@ -115,8 +115,10 @@ def start(pad, rapportmap):
                 jaar,maand = input_jaar_maand()
                 uitgaven_maand = database.all_uitgave_per_maand(pad, jaar, maand)
                 show_all_items(uitgaven_maand, "Uitgave")
-            #elif keuze == "8":
-                
+            elif keuze == "8":
+                jaar,maand = input_jaar_maand()
+                export_csv = rapport.export_maand_csv(pad, jaar, maand, rapportmap)
+                print(f"Rapport is opgeslagen in {export_csv}")
             elif keuze == "0":
                 break
             else:
